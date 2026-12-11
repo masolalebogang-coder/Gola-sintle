@@ -1,82 +1,130 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gola Sintle Child Health Initiative</title>
-
-    <!-- LINK TO CSS -->
-    <link rel="stylesheet" href="style.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette by Maru</title>
+<meta name="description" content="Original art, hand-painted nails and an original tarot collection by Maru. See the art on tees, totes, mugs, cards and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-
-<!-- NAVBAR -->
-<nav class="navbar">
-    <div class="logo">
-        <img src="Logo.png" alt="Gola Sintle Logo">
-        <span>Gola Sintle</span>
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <div>
+        <h1 class="nm"></h1>
+        <p class="by">by <span id="artist"></span></p>
+        <div class="eyebrow" id="tag"></div>
+        <p class="statement" id="statement"></p>
+        <div class="row"><a class="btn" href="art.html">Enter the exhibition</a><a class="btn ghost" href="studio.html">Discover the studio</a></div>
+        <div class="hlinks"><a href="nails.html">Explore nail art</a><a href="tarot.html">The tarot collection</a></div>
+      </div>
+      <div class="figure">
+        <svg class="halo" viewBox="0 0 240 60" aria-hidden="true"><defs><linearGradient id="hg" x1="0" x2="1"><stop offset="0" stop-color="#F1D79B"/><stop offset=".5" stop-color="#FFF6DC"/><stop offset="1" stop-color="#E9C77C"/></linearGradient></defs><ellipse cx="120" cy="34" rx="100" ry="17" fill="none" stroke="url(#hg)" stroke-width="3.5"/></svg>
+        <div class="arch"><img id="heroImg" alt=""></div>
+      </div>
     </div>
-
-    <ul>
-        <li><a href="index.html">Home</a></li>
-        <li><a href="about.html">About</a></li>
-        <li><a href="programs.html">Programs</a></li>
-        <li><a href="impact.html">Impact</a></li>
-        <li><a href="contacts.html">Contacts</a></li> <!-- FIXED -->
-    </ul>
-</nav>
-
-<!-- HERO SECTION -->
-<header class="hero">
-    <div class="hero-overlay"></div>
-
-    <div class="hero-content">
-        <h1>Gola Sintle Child Health Initiative</h1>
-        <p>Empowering communities through child health, hygiene, and education</p>
-
-        <button onclick="window.location.href='programs.html'">
-            Explore Programs
-        </button>
+  </section>
+  <section id="explore" style="padding-top:0">
+    <div class="wrap">
+      <div class="kicker reveal">Choose a room</div>
+      <h2 class="title reveal">Explore</h2>
+      <div class="xgrid" id="xgrid"></div>
     </div>
-</header>
+  </section>
+  <section id="featured" style="padding-top:10px">
+    <div class="wrap">
+      <div class="kicker reveal">One artwork, many ways</div>
+      <h2 class="title reveal">Beyond the canvas</h2>
+      <p class="sub reveal">Each piece can become something you wear, hold, give or live with. Tap a product to make it yours in the studio.</p>
+      <div class="fgrid" id="fgrid"></div>
+    </div>
+  </section>
+  <section id="collaborate">
+    <div class="wrap">
+      <div class="kicker reveal">Commissions · licensing · partnerships <span class="badge">Brief builder</span></div>
+      <h2 class="title reveal">Collaborate</h2>
+      <p class="sub reveal" id="collabIntro"></p>
+      <div class="cgrid">
+        <div class="panel2 reveal">
+          <label class="fl" for="cName" style="margin-top:0">Your name / brand</label><input type="text" id="cName" maxlength="80" placeholder="e.g. Studio or your name" autocomplete="name">
+          <label class="fl" for="cType">Collaboration type</label><select id="cType"></select>
+          <label class="fl" for="cContact">Your email or Instagram</label><input type="text" id="cContact" maxlength="80" placeholder="e.g. you@example.com or @handle" autocomplete="email">
+          <label class="fl" for="cIdea">Project idea</label><textarea id="cIdea" rows="4" maxlength="800" placeholder="Tell me about your vision, timeline, or the artwork you'd like to work with..."></textarea>
+          <div class="enq"><button class="btn" id="cBrief" type="button">Prepare collaboration brief</button></div>
+          <p class="cmsg" id="cMsg" role="alert"></p>
+          <div id="cOut" class="hide">
+            <label class="fl" for="cText">Your brief</label><textarea id="cText" rows="7" readonly></textarea>
+            <div class="enq" id="cEnq"></div>
+            <p class="fine" id="cNote"></p>
+          </div>
+        </div>
+        <div class="cbox reveal"><div class="links" id="links" style="margin-bottom:14px"></div><p class="soon" id="enqSoon" style="display:none">Direct enquiry links are opening soon.</p><h3>Ways we can work together</h3><p class="fine" style="margin-top:0">Maru's art is designed to live beyond a single canvas, across textiles, spaces and wearable pieces.</p><ul id="collabWays"></ul></div>
+      </div>
+    </div>
+  </section>
+  <section id="about">
+    <div class="wrap two">
+      <div class="portrait reveal" id="portrait">Portrait</div>
+      <div class="about aboutbox reveal"><h2 class="title">About <span id="artist2"></span></h2><div id="aboutText"></div><div class="themes" id="themes"></div></div>
+    </div>
+  </section>
+</main>
 
-<!-- INTRO -->
-<section>
-    <h2>Who We Are</h2>
-    <p>
-        Gola Sintle Child Health Initiative is a community-driven organisation focused on improving
-        child health, hygiene awareness, and education in schools and local communities.
-    </p>
-</section>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+boot("home", D => {
+  $("tag").textContent = D.tagline; $("statement").textContent = D.statement;
+  const hi = $("heroImg"), T = THEME_SET[TH]; hi.alt = T.alt; hi.src = T.hero; hi.style.objectPosition = T.pos;
+  const heroList = [T.hero].concat(WORKS.filter(w => w.image).map(w => w.image)).filter((v, i, a) => a.indexOf(v) === i);
+  if (heroList.length > 1 && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    let hx = 0; setInterval(() => { hx = (hx + 1) % heroList.length; hi.style.opacity = 0;
+      setTimeout(() => { hi.src = heroList[hx]; hi.style.objectPosition = hx ? "50% 40%" : T.pos; hi.alt = "Artwork by " + D.artist; hi.style.opacity = 1; }, 450); }, 6500);
+  }
+  /* explore cards */
+  const tar = TAROT.find(t => t.image);
+  const X = [
+    ["art.html", "The art", "Walk through the exhibition, one piece at a time.", WORKS[0] && WORKS[0].image],
+    ["studio.html", "The studio", "See the art on things you wear, hold and live with.", WORKS[1] && WORKS[1].image],
+    ["nails.html", "Nail art", "Hand-painted miniature paintings for your fingertips.", WORKS[2] && WORKS[2].image],
+    ["tarot.html", "Tarot", "Original illustrated cards with their own stories.", (tar && tar.image) || (WORKS[3] && WORKS[3].image)]
+  ];
+  $("xgrid").innerHTML = X.map(x => '<a class="xcard reveal" href="' + x[0] + '">' + (x[3] ? '<img src="' + enc(x[3]) + '" alt="" loading="lazy">' : '') + '<span class="xt"><b>' + x[1] + '</b><span class="s">' + x[2] + '</span><span class="go">Enter</span></span></a>').join("");
+  /* featured strip */
+  const want = ["tee","tote","cushion","print"].map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean);
+  const list = (want.length >= 3 ? want : PRODUCTS).slice(0, 4);
+  $("fgrid").innerHTML = list.map((p, i) => '<a class="fcard reveal" href="studio.html?prod=' + esc(p.id) + (REAL.length ? '&art=' + REAL[i % REAL.length].i : '') + '" aria-label="Customise the ' + esc(p.name) + ' in the studio"><div data-s="' + i + '" style="width:100%"></div><b>' + esc(p.name) + '</b><span class="s">Make it yours</span></a>').join("");
+  list.forEach((p, i) => { const h = $("fgrid").querySelector('[data-s="' + i + '"]');
+    renderStage(h, p, {art: REAL.length ? REAL[i % REAL.length].i : -1, mat: (p.materials || [])[0], colour: (PAL[0] || {colours:["#EFE9DF"]}).colours[0], scale: 100}, true); });
+  /* contact + about */
+  const L = [];
+  if (HAS_WA) L.push('<a class="btn" target="_blank" rel="noopener" href="' + wa("Hi! I would like to ask about your art.") + '">WhatsApp</a>');
+  if (D.email) L.push('<a class="btn" href="mailto:' + esc(D.email) + '">Email</a>');
+  if (D.instagram) L.push('<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(D.instagram) + '">Instagram</a>');
+  if (D.tiktok) L.push('<a class="btn ghost" target="_blank" rel="noopener" href="' + esc(D.tiktok) + '">TikTok</a>');
+  $("links").innerHTML = L.join("");
+  if (!L.length) $("enqSoon").style.display = "block";
+  $("aboutText").innerHTML = D.about.map(p => "<p>" + esc(p) + "</p>").join("");
+  $("themes").innerHTML = (D.themes || []).map(t => "<span>" + esc(t) + "</span>").join("");
+  const pi = new Image(); pi.onload = () => { const p = $("portrait"); p.innerHTML = ""; p.appendChild(pi); }; pi.alt = "Portrait of " + D.artist; pi.src = "images/portrait.jpg";
+  /* collaborate */
+  $("collabIntro").textContent = D.collabIntro || "";
+  $("cType").innerHTML = (D.collabTypes || []).map(t => "<option>" + esc(t) + "</option>").join("");
+  $("collabWays").innerHTML = (D.collabWays || []).map(t => "<li>" + esc(t) + "</li>").join("");
+  const updC = enquiryButtons($("cEnq"), () => $("cText").value, "Collaboration: " + D.name);
+  $("cBrief").onclick = () => {
+    const name = $("cName").value.trim(), idea = $("cIdea").value.trim(), contact = $("cContact").value.trim();
+    if (!name || !idea) { $("cMsg").textContent = "Please add your name or brand and a few words about your idea."; return; }
+    $("cMsg").textContent = "";
+    $("cText").value = "Hi " + D.artist + "! I'd like to collaborate.\nName / brand: " + name + "\nType: " + $("cType").value + "\nContact: " + (contact || "not given") + "\nIdea: " + idea;
+    $("cOut").classList.remove("hide"); updC();
+    $("cNote").textContent = (HAS_WA || D.email) ? "Choose how to send it. Nothing is sent until you do." : "Copy your brief and send it to " + D.artist + " by message. The online form arrives in the next stage.";
+  };
+}, {title: ""});
 
-<!-- FOCUS -->
-<section>
-    <h2>What We Focus On</h2>
-    <ul>
-        <li>Hygiene and sanitation education</li>
-        <li>Health awareness for children</li>
-        <li>School-based outreach programs</li>
-        <li>Community health empowerment</li>
-    </ul>
-</section>
-
-<!-- CALL TO ACTION -->
-<section>
-    <h2>Get Involved</h2>
-    <p>
-        Join our programs or support our mission to improve child health and education.
-    </p>
-
-    <button onclick="window.location.href='contact.html'">
-        Contact Us
-    </button>
-</section>
-
-<!-- FOOTER -->
-<footer>
-    <p>© 2026 Gola Sintle Child Health Initiative</p>
-</footer>
-
+</script>
 </body>
 </html>

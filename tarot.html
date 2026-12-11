@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette by Maru</title>
+<meta name="description" content="Original art, hand-painted nails and an original tarot collection by Maru. See the art on tees, totes, mugs, cards and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+.bk{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:36px;align-items:start;margin:64px 0 8px}
+.bkprev{aspect-ratio:1419/2000;border-radius:16px;overflow:hidden;box-shadow:0 18px 40px rgba(0,0,0,.28);background:var(--glass);display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font-size:.95rem}
+.bkprev img{width:100%;height:100%;object-fit:cover;display:block}
+.bkopts{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}
+.bkopt{width:84px;border:2px solid var(--line);border-radius:10px;padding:3px;background:var(--glass);color:var(--ink);cursor:pointer;font:inherit;font-size:.72rem;line-height:1.2;text-align:center}
+.bkopt img{width:100%;aspect-ratio:1419/2000;object-fit:cover;border-radius:7px;display:block;margin-bottom:4px}
+.bkopt[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.bkopt .cus{aspect-ratio:1419/2000;display:flex;align-items:center;justify-content:center;font-size:1.6rem;border:1.5px dashed var(--line);border-radius:7px;margin-bottom:4px}
+.bk textarea{width:100%;min-height:84px;border-radius:10px;border:1.5px solid var(--line);background:var(--glass);color:var(--ink);padding:10px;font:inherit}
+@media(max-width:720px){.bk{grid-template-columns:1fr}.bkprev{max-width:260px}}
+</style>
+</head>
+<body>
+<main id="top">
+<div class="pagehead"></div>
+  <section id="tarot">
+    <div class="wrap">
+      <div class="kicker reveal">Original illustrated cards <span class="badge live">Live</span></div>
+      <h2 class="title reveal">The tarot collection</h2>
+      <p class="sub reveal" id="tarotIntro"></p>
+      <p class="fine reveal" id="tarotNote" style="display:none;margin:-4px 0 18px"></p>
+      <div class="tgrid" id="tgrid"></div>
+      <div class="bk" id="bk" style="display:none">
+        <div class="bkprev reveal" id="bkprev" aria-live="polite"></div>
+        <div class="reveal">
+          <h3 class="title" style="font-size:clamp(2.2rem,6vw,3rem)">Choose your card back</h3>
+          <p class="sub" style="margin-bottom:6px">Every deck can carry a different back. Pick one of mine, or ask for a custom design.</p>
+          <div class="bkopts" id="bkopts" role="group" aria-label="Card back designs"></div>
+          <div id="bkcus" style="display:none"><p class="fine" id="bkct"></p><textarea id="bknote" aria-label="Describe your custom back" placeholder="Describe your idea: colours, name, pattern, theme"></textarea></div>
+          <div class="enq" id="bkenq" style="margin-top:14px"></div>
+          <p class="fine">Backs are a preview of the design. Printing, pricing and timing are confirmed with you.</p>
+        </div>
+      </div>
+      <div class="deck">
+        <div class="deckvis reveal" aria-hidden="true"><span></span><span></span><span>Palette</span></div>
+        <div class="reveal">
+          <h3 class="title" style="font-size:clamp(2.4rem,7vw,3.4rem)">The deck</h3>
+          <p class="sub" style="margin-bottom:16px">From single cards to a complete deck. These are the directions I am developing. The label on each shows how far along it is.</p>
+          <div class="dlist" id="dlist"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<dialog id="td" aria-label="Tarot card viewer">
+  <button class="x" aria-label="Close">&times;</button>
+  <div class="tdl" id="tdc"></div>
+</dialog>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+boot("tarot", D => {
+$("tarotIntro").textContent = D.tarotIntro || "";
+if (D.tarotNote) { $("tarotNote").textContent = D.tarotNote; $("tarotNote").style.display = "block"; }
+/* ---------- tarot ---------- */
+$("tgrid").innerHTML = TAROT.map((t, i) => '<button class="tcard reveal" data-i="' + i + '" aria-label="View ' + esc(t.name) + '"><span class="tface">' +
+  (t.image ? '<img src="' + enc(t.image) + '" alt="' + esc(t.name) + '" loading="lazy">' : '<span class="tph"><i>' + esc(t.number || "") + '</i><b>Your card goes here</b></span>') +
+  '</span><span class="tname">' + (t.number ? esc(t.number) + " · " : "") + esc(t.name) + '</span></button>').join("");
+$("dlist").innerHTML = (D.deck || []).map(x => '<div class="dl"><span class="badge">' + esc(x.status) + '</span><h3>' + esc(x.title) + '</h3><p>' + esc(x.text) + '</p></div>').join("");
+const td = $("td");
+$("tgrid").addEventListener("click", e => { const b = e.target.closest(".tcard"); if (!b) return; const t = TAROT[+b.dataset.i];
+  $("tdc").innerHTML = '<div class="tface">' + (t.image ? '<img src="' + enc(t.image) + '" alt="' + esc(t.name) + '">' : '<span class="tph"><i>' + esc(t.number || "") + '</i><b>Your card goes here</b></span>') + '</div>' +
+    '<div>' + (t.number ? '<div class="kw">' + esc(t.number) + '</div>' : "") + '<h3>' + esc(t.name) + '</h3>' + (t.keywords ? '<div class="kw">' + esc(t.keywords) + '</div>' : "") +
+    (t.interpretation ? '<p>' + esc(t.interpretation) + '</p>' : '<p>My interpretation of this card is coming soon, in my own words.</p>') +
+    (D.tarotBack ? '<p class="fine" style="margin:14px 0 6px">Card back</p><img src="' + enc(D.tarotBack) + '" alt="Back of the card" style="width:110px;border-radius:8px">' : "") + (HAS_WA ? '<a class="btn sm" target="_blank" rel="noopener" style="background:#FBF6EE;color:#1E1B26;border-color:#FBF6EE;margin-top:14px" href="' + wa("Hi! I would like to ask about the " + t.name + " tarot card from " + D.name + ".") + '">Ask about this card</a>' : "") + '</div>';
+  td.showModal(); });
+
+/* ---------- card back chooser ---------- */
+const BK = D.tarotBacks || [];
+if (BK.length) {
+  $("bk").style.display = "grid";
+  let sel = 0; const CUS = BK.length;
+  const draw = () => {
+    $("bkprev").innerHTML = sel === CUS ? '<span>Custom design<br><small>Described below</small></span>' : '<img src="' + enc(BK[sel].image) + '" alt="' + esc(BK[sel].name) + ' card back">';
+    $("bkopts").innerHTML = BK.map((b, i) => '<button class="bkopt" data-i="' + i + '" aria-pressed="' + (i === sel) + '"><img src="' + enc(b.image) + '" alt="" loading="lazy">' + esc(b.name) + '</button>').join("") +
+      '<button class="bkopt" data-i="' + CUS + '" aria-pressed="' + (sel === CUS) + '"><div class="cus">+</div>Custom</button>';
+    $("bkcus").style.display = sel === CUS ? "block" : "none"; $("bkct").textContent = D.customBackText || "";
+    if (bkUpd) bkUpd(); };
+  $("bkopts").onclick = e => { const b = e.target.closest(".bkopt"); if (b) { sel = +b.dataset.i; draw(); } };
+  $("bknote").oninput = () => bkUpd && bkUpd();
+  let bkUpd = enquiryButtons($("bkenq"), () => "Hi " + D.artist + "! I would like to enquire about the tarot deck.\nCard back: " + (sel === CUS ? "Custom design. " + ($("bknote").value || "(I will describe it)") : BK[sel].name) + "\nPlease let me know about price, printing and timing.", "Tarot deck card back: " + D.name);
+  draw();
+}
+td.querySelector(".x").onclick = () => td.close(); td.addEventListener("click", e => { if (e.target === td) td.close(); });
+
+}, {title: "Tarot"});
+</script>
+</body>
+</html>

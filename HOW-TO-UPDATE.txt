@@ -1,0 +1,59 @@
+PALETTE BY MARU - HOW TO UPDATE
+===============================
+Everything you change is in ONE file: config.js
+
+1. YOUR STATEMENT   -> edit the text inside "about" (one line per paragraph, keep the quotes and commas)
+   SKY BACKGROUND   -> upload your own cloud photo to the images folder named clouds.jpg (replaces the current one)
+   TOP PICTURE      -> in config.js change heroArt: to any file in the images folder (the goddess painting is the default)
+   CHANGE THE LOOK  -> in config.js set theme: to "sky", "charcoal" or "mustard"
+                       (to preview without changing anything, add ?theme=charcoal to the end of the web address)
+2. ADD ARTWORK
+   a) Upload the photo into the "images" folder (e.g. moon-1.jpg)
+   b) In config.js, edit a block in the "works" list:
+      { title: "Moon Study", note: "Acrylic, 2026", image: "images/moon-1.jpg", ratio: "4/5" },
+3. ADD A NAIL SET   -> same idea in the "sets" list:
+      { name: "Portal Glow", price: 250, note: "Short description", image: "images/glow-1.jpg" },
+4. YOUR PICTURE     -> upload a photo named portrait.jpg into the images folder
+5. CONTACT          -> fill in email / whatsapp / instagram / tiktok. Empty ones stay hidden.
+   While whatsapp is empty, the nail "Order" buttons are hidden and the site says ordering opens soon.
+6. CHANGE THE NAME  -> change name: or artist: at the top of config.js
+
+7. MOCK-UPS WITH REAL FOOTAGE (the Studio section)
+   a) Put your product photo or short video in images/mockups/ (e.g. tee.jpg or tee.mp4)
+   b) In config.js, find that product in the "mockups" list and set  media: "images/mockups/tee.jpg"
+   c) Set "ratio" to the shape of your footage (4/5 portrait, 1/1 square, 16/9 wide)
+   d) Move the artwork onto the right spot with print: x, y (top-left, % of the picture), w, h (size, %), rotate (degrees)
+   e) Videos: tripod, no camera movement, 5-10 seconds, MP4, under 5 MB
+   Visitors choose any artwork and it appears on your footage. No media set = the built-in illustrated product is used.
+8. NAIL PUZZLE SETS  -> automatic: it splits any artwork across ten nails.
+9. PRINTS & OBJECTS CARDS -> edit the "objects" list in config.js.
+
+After any change, upload config.js (and new photos) to GitHub. The site updates in 1-2 minutes.
+Tip: photograph art in daylight, straight on, and keep each file under 1 MB.
+
+---------------------------------------------------------------
+STAGE 1 ADDITIONS (studio, nails, tarot)
+- PRODUCTS, MATERIALS, COLOURS, OCCASIONS: all in config.js ("products", "materials", "palettes", "occasions").
+  Copy a line to add one. Sizes in the file are SAMPLES: edit them to match what you can really offer.
+- REAL FOOTAGE: put the photo/video in images/mockups/ and set media: on that product.
+- TAROT: add one line per card in the "tarot" list (number, name, image, keywords, interpretation).
+  Only the words YOU write are shown. Nothing generic is filled in.
+- DECK: edit the "deck" list. status can be "Concept", "Planned" or "Available".
+- NAILS: the designer works for any artwork you add to "works" or any tarot card that has an image.
+
+- COLLABORATE: edit "collabIntro", "collabTypes" and "collabWays" in config.js. The form builds a brief that visitors
+  send to you by WhatsApp or email (add your number/email in config.js). There is no server-side form yet; that comes with the next stage.
+- ADDING ARTWORK (e.g. Emerald Swirl, Connected Threads): put the image in the images folder, then add a line to "works" in config.js.
+
+
+--- PAGES (v6) ---
+The site is now several pages that share styles.css and common.js:
+  index.html  Home: explore cards, Beyond the canvas strip, Collaborate, About
+  art.html    The exhibition (one lit wall per artwork, built from config.js "works")
+  studio.html Five-step studio (Artwork, Product, Look, Personalise, Send)
+  nails.html  Nail sets and the ten-nail designer
+  tarot.html  Tarot cards and the deck
+Exhibition text lives in config.js under "exhibition". Per artwork you may add:
+note (medium), year, size, story, original ("available" / "sold" / "enquire"),
+prints (true/false) and frame ("black", "gold", "oak" or "float").
+Only what you fill in is shown on the museum label; nothing is invented.

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette by Maru</title>
+<meta name="description" content="Original art, hand-painted nails and an original tarot collection by Maru. See the art on tees, totes, mugs, cards and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="top">
+  <section class="entry">
+    <div class="track"><i></i><i></i><i></i></div>
+    <div class="wrap">
+      <div class="eyebrow">Palette by Maru presents</div>
+      <h1 id="exTitle"></h1>
+      <p class="by" id="exSub"></p>
+      <p class="intro" id="exIntro"></p>
+      <a class="enter" href="#room0">Step inside</a>
+      <div class="vline"></div>
+    </div>
+  </section>
+  <section class="plan"><div class="wrap"><h2>Floor plan</h2><div class="row2" id="plan"></div></div></section>
+  <div id="walls"></div>
+  <nav class="rooms" id="rooms" aria-label="Rooms"></nav>
+  <section class="exit">
+    <div class="wrap">
+      <h2>Thank you for visiting</h2>
+      <p>Every piece can travel beyond the canvas. Try one on a product, or tell me about a commission.</p>
+      <a class="btn" href="studio.html">Open the studio</a> <a class="btn ghost" href="index.html#collaborate">Collaborate</a>
+    </div>
+  </section>
+</main>
+<dialog id="lb" aria-label="Artwork viewer">
+  <button class="x" aria-label="Close">&times;</button>
+  <button class="ctl pv" aria-label="Previous artwork">&#8249;</button>
+  <div class="stage" id="lbstage"></div>
+  <button class="ctl nx" aria-label="Next artwork">&#8250;</button>
+  <div class="lbcap" id="lbcap"></div>
+  <div class="lbact"><button class="btn sm" id="lbTry">Try it on a product</button></div>
+</dialog>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+boot("art", D => {
+  const E = D.exhibition || {}, FR = ["black","gold","oak","float"];
+  $("exTitle").textContent = E.title || "The exhibition"; $("exSub").textContent = E.subtitle || ""; $("exIntro").textContent = E.intro || "";
+  const AV = {available: "Original available", sold: "Original sold", enquire: "Original: enquire"};
+  const two = n => String(n + 1).padStart(2, "0");
+  $("plan").innerHTML = WORKS.map((w, i) => '<a href="#room' + i + '"><span class="pi">' + (w.image ? '<img src="' + enc(w.image) + '" alt="" loading="lazy">' : '') + '</span><small>' + two(i) + ' · ' + esc(w.title) + '</small></a>').join("");
+  const enqLink = (w) => {
+    const t = "Hi " + D.artist + "! I would like to ask about the original of \"" + w.title + "\".";
+    if (HAS_WA) return '<a class="btn ghost" target="_blank" rel="noopener" href="' + wa(t) + '">Enquire</a>';
+    if (D.email) return '<a class="btn ghost" href="mailto:' + esc(D.email) + '?subject=' + encodeURIComponent("Enquiry: " + w.title) + '&body=' + encodeURIComponent(t) + '">Enquire</a>';
+    return '<a class="btn ghost" href="index.html#collaborate">Enquire</a>'; };
+  $("walls").innerHTML = WORKS.map((w, i) => {
+    const fr = w.frame || FR[i % 4], meta = [w.note, w.year, w.size].filter(Boolean).join(" · ");
+    const pic = w.image ? '<button class="frame ' + fr + '" data-i="' + i + '" aria-label="Inspect ' + esc(w.title) + ' closely"><span class="mat"><img src="' + enc(w.image) + '" alt="' + esc(w.title) + '"' + (i ? ' loading="lazy"' : '') + '></span><span class="zoomtag">Inspect</span></button>'
+      : '<div class="frame ' + fr + ' empty"><span class="mat"><div class="ph">Artwork coming soon</div></span></div>';
+    const tags = [AV[w.original] || AV.enquire].concat(w.prints ? ["Prints & products"] : []).map(t => "<span>" + esc(t) + "</span>").join("");
+    return '<section class="wall' + (i % 2 ? ' flip' : '') + '" id="room' + i + '" data-tone="' + (i % 4) + '" aria-label="' + esc(w.title) + '">' +
+      '<div class="track"><i></i><i></i><i></i></div><div class="wrap wall-in"><div class="piece reveal">' + pic + '</div>' +
+      '<aside class="plaque reveal"><div class="no">' + two(i) + '</div><h2>' + esc(w.title) + '</h2><p class="meta">' + esc(D.artist) + (meta ? " · " + esc(meta) : "") + '</p>' +
+      (w.story ? '<p class="story">' + esc(w.story) + '</p>' : '') + '<div class="tags">' + tags + '</div>' +
+      '<div class="act">' + (w.image ? '<button class="btn" data-z="' + i + '">Inspect</button><a class="btn ghost" href="studio.html?art=' + i + '">On a product</a>' : '') + enqLink(w) + '</div></aside></div>' +
+      '<div class="bench" aria-hidden="true"></div><div class="floor" aria-hidden="true"></div></section>'; }).join("");
+  $("rooms").innerHTML = WORKS.map((w, i) => '<a href="#room' + i + '" aria-label="Go to ' + esc(w.title) + '" title="' + esc(w.title) + '"></a>').join("");
+  document.querySelectorAll(".wall").forEach(w => w.addEventListener("pointermove", e => { const r = w.getBoundingClientRect(); w.style.setProperty("--mx", (e.clientX - r.left) + "px"); w.style.setProperty("--my", (e.clientY - r.top) + "px"); }));
+  const dots = [...$("rooms").children];
+  if ("IntersectionObserver" in window) { const ro = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) dots.forEach((d, k) => d.classList.toggle("on", "room" + k === en.target.id)); }), {rootMargin:"-45% 0px -45% 0px"});
+    document.querySelectorAll(".wall").forEach(w => ro.observe(w)); }
+  /* zoom viewer */
+  const lb = $("lb"), lbs = $("lbstage"), lbcap = $("lbcap"); let cur = 0;
+  const imgs = WORKS.map((w, i) => i).filter(i => WORKS[i].image);
+  function show(i) { cur = i; const w = WORKS[i];
+    lbs.innerHTML = '<div class="zwrap"><img src="' + enc(w.image) + '" alt="' + esc(w.title) + '"></div>';
+    const zw = lbs.firstChild; zw.onclick = e => { const r = zw.getBoundingClientRect(); zw.style.setProperty("--zx", ((e.clientX - r.left) / r.width * 100) + "%"); zw.firstChild.style.setProperty("--zx", ((e.clientX - r.left) / r.width * 100) + "%"); zw.firstChild.style.setProperty("--zy", ((e.clientY - r.top) / r.height * 100) + "%"); zw.classList.toggle("zoomed"); };
+    lbcap.innerHTML = esc(w.title) + "<small>" + esc([w.note, w.year, w.size].filter(Boolean).join(" · ") || "Tap the picture to zoom") + "</small>"; }
+  const step = d => { const k = imgs.indexOf(cur); show(imgs[(k + d + imgs.length) % imgs.length]); };
+  document.addEventListener("click", e => { const b = e.target.closest("[data-i],[data-z]"); if (!b) return; show(+(b.dataset.i != null ? b.dataset.i : b.dataset.z)); lb.showModal(); });
+  lb.querySelector(".x").onclick = () => lb.close(); lb.querySelector(".pv").onclick = () => step(-1); lb.querySelector(".nx").onclick = () => step(1);
+  lb.addEventListener("click", e => { if (e.target === lb) lb.close(); });
+  lb.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+  $("lbTry").onclick = () => { location.href = "studio.html?art=" + cur; };
+}, {title: "Art", solid: true});
+
+</script>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette by Maru</title>
+<meta name="description" content="Original art, hand-painted nails and an original tarot collection by Maru. See the art on tees, totes, mugs, cards and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="top">
+<div class="pagehead"></div>
+  <section id="nails">
+    <div class="wrap">
+      <div class="nailhead">
+        <div>
+          <div class="kicker reveal">Wearable miniature paintings <span class="badge live">Live</span></div>
+          <h2 class="title reveal">Nail art</h2>
+          <p class="sub reveal" style="margin-bottom:12px">Hand-painted press-on nails. Each set is a tiny painting, not a salon menu.</p>
+          <p class="sub soon" id="soon" style="display:none">Ordering opens soon. Follow along to hear when it does.</p>
+        </div>
+        <div class="hand" aria-hidden="true"><div class="nail n1"></div><div class="nail n2"></div><div class="nail n3"></div><div class="nail n4"></div><div class="nail n5"></div></div>
+      </div>
+      <div class="grid" id="grid"></div>
+
+      <div class="ndes">
+        <div class="reveal">
+          <div class="hands" id="hands" aria-label="Ten nails showing sections of the chosen artwork"></div>
+          <div class="ndet" id="ndet"></div>
+        </div>
+        <div class="panel2 reveal">
+          <h3>Design a set</h3>
+          <p class="fine" style="margin-top:0">The artwork is divided across ten nails. Your left hand carries the top half and your right hand the bottom half, so together they complete the picture. Tap a nail to look closer.</p>
+          <span class="fl" id="lblNA">Artwork</span><div class="thumbs" id="nthumbs" role="group" aria-labelledby="lblNA"></div>
+          <span class="fl" id="lblNArr">Arrangement</span><div class="pills" id="narr" role="group" aria-labelledby="lblNArr"></div>
+          <span class="fl" id="lblNS">Nail shape</span><div class="pills" id="nshape" role="group" aria-labelledby="lblNS"></div>
+          <span class="fl" id="lblNL">Length</span><div class="pills" id="nlen" role="group" aria-labelledby="lblNL"></div>
+          <span class="fl" id="lblNF">Finish</span><div class="pills" id="nfin" role="group" aria-labelledby="lblNF"></div>
+          <span class="fl">Base colour</span><div id="ncol"></div>
+          <div class="enq" id="nenq"></div>
+          <p class="fine">A visual preview. Real nails are hand-painted, so the final set is interpreted by hand and confirmed with you.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+boot("nails", D => {
+$("grid").innerHTML = (D.sets || []).map((s, i) => {
+  const price = s.price === "" || s.price == null ? "Ask for price" : "R" + s.price;
+  const pic = s.image ? imgHTML(s.image, s.name + " nail set, packaged", (s.ratio || "9/8"), i, true) : phHTML("4/5", i, "Photo coming soon").replace("aspect-ratio:4/5;", "");
+  const btn = HAS_WA && !s.tag ? '<a class="btn sm" target="_blank" rel="noopener" href="' + wa("Hi! I would like to order the " + s.name + " set from " + D.name + ".") + '">Order on WhatsApp</a>' : "";
+  return '<article class="set reveal"><div class="frame">' + pic + '</div>' + (s.image2 ? '<div class="frame" style="margin-top:8px">' + imgHTML(s.image2, s.name + " nail set, laid out", (s.ratio || "9/8"), i + 1, true) + '</div>' : '') + '<h3>' + esc(s.name) + '</h3><p>' + esc(s.note) + '</p><p class="price">' + (s.tag ? esc(s.tag) : price) + '</p>' + btn + '</article>'; }).join("");
+if (!HAS_WA) $("soon").style.display = "block";
+/* ---------- nail designer ---------- */
+const NS = {square:{n:"Square",css:"border-radius:3px 3px 10px 10px"}, round:{n:"Round",css:"border-radius:999px 999px 10px 10px"}, almond:{n:"Almond",css:"border-radius:50% 50% 12px 12px / 72% 72% 12px 12px"}, coffin:{n:"Coffin",css:"clip-path:polygon(20% 0,80% 0,100% 100%,0 100%)"}, stiletto:{n:"Stiletto",css:"clip-path:polygon(50% 0,100% 60%,100% 100%,0 100%,0 60%)"}};
+const NL = {short:{n:"Short",k:1.2}, medium:{n:"Medium",k:1.5}, long:{n:"Long",k:1.85}};
+const NA = {puzzle:{n:"Ten-nail puzzle",show:[0,1,2,3,4]}, accent:{n:"Accent nails",show:[1,4]}, feature:{n:"Feature nail",show:[2]}};
+const NF = {gloss:"Glossy", matte:"Matte"};
+const FING = ["Pinky","Ring","Middle","Index","Thumb"], OFF = [22,8,0,10,32];
+const N = {art: REAL.length ? REAL[0].i : -1, shape:"almond", len:"medium", arr:"puzzle", fin:"gloss", base:"#FBF6EE", sel:2};
+const ar = {};   /* natural aspect ratios of the artworks */
+function loadAR(src) { return new Promise(res => { if (ar[src]) return res(ar[src]); const im = new Image(); im.onload = () => { ar[src] = im.naturalWidth / im.naturalHeight; res(ar[src]); }; im.onerror = () => res(1); im.src = src; }); }
+function secBG(src, col, row, k, a) {
+  const gw = 5, gh = 2 * k; let Wd, Hd; if (a >= gw / gh) { Hd = gh; Wd = gh * a; } else { Wd = gw; Hd = gw / a; }
+  const px = (col + (Wd - gw) / 2) / (Wd - 1) * 100, py = (row * k + (Hd - gh) / 2) / (Hd - k) * 100;
+  return "background-image:url('" + encodeURI(src) + "');background-size:" + (Wd * 100) + "% " + (Hd / k * 100) + "%;background-position:" + px + "% " + py + "%;"; }
+function nailStyle(col, row, f, a) {
+  const k = NL[N.len].k, art = ALL[N.art], on = art && art.image && NA[N.arr].show.includes(f) && a;
+  return NS[N.shape].css + ";aspect-ratio:1/" + k + ";background-color:" + N.base + ";" + (on ? secBG(art.image, col, row, k, a) + "box-shadow:inset 0 0 0 3px " + N.base + ";" : ""); }
+async function drawNails() {
+  const art = ALL[N.art], a = art && art.image ? await loadAR(art.image) : 0;
+  $("hands").innerHTML = [0, 1].map(h => '<div><div class="hnd">' + [0,1,2,3,4].map(j => { const f = h === 0 ? j : 4 - j, n = h * 5 + j;
+    return '<button class="pnw" data-n="' + n + '" aria-pressed="' + (n === N.sel) + '" aria-label="' + (h ? "Right" : "Left") + " " + FING[f].toLowerCase() + ' nail" style="margin-top:' + OFF[f] + 'px"><span class="pn ' + N.fin + '" style="' + nailStyle(j, h, f, a) + '"></span></button>'; }).join("") + '</div><div class="hlab">' + (h ? "Right hand" : "Left hand") + '</div></div>').join("");
+  const h = Math.floor(N.sel / 5), j = N.sel % 5, f = h === 0 ? j : 4 - j, k = NL[N.len].k, shows = NA[N.arr].show.includes(f);
+  $("ndet").innerHTML = '<span class="pn ' + N.fin + '" style="' + nailStyle(j, h, f, a) + '"></span><div><h4>' + (h ? "Right" : "Left") + " hand · " + FING[f] + '</h4><p class="fine" style="margin:0">Nail ' + (N.sel + 1) + ' of 10. ' +
+    (shows && art && art.image ? 'It carries the ' + (h ? "bottom" : "top") + " half, section " + (j + 1) + ' of 5, of the artwork.' : 'In this arrangement it is painted in the base colour.') + '</p>' +
+    (art && art.image ? '<div class="map" style="aspect-ratio:5/' + (2 * k) + ';background-image:url(\'' + encodeURI(art.image) + '\')" aria-hidden="true">' + [0,1].map(r => [0,1,2,3,4].map(c => '<i class="' + (r === h && c === j ? "on" : "") + '"></i>').join("")).join("") + '</div>' : '') + '</div>';
+  thumbBtns($("nthumbs"), N.art, i => { N.art = i; drawNails(); });
+  const pl = (id, obj, cur, key) => $(id).innerHTML = Object.keys(obj).map(x => '<button class="pill sm" data-v="' + x + '" aria-pressed="' + (x === cur) + '">' + esc(typeof obj[x] === "string" ? obj[x] : obj[x].n) + '</button>').join("");
+  pl("narr", NA, N.arr); pl("nshape", NS, N.shape); pl("nlen", NL, N.len); pl("nfin", NF, N.fin);
+  if (nUpd) nUpd();
+}
+[["narr","arr"],["nshape","shape"],["nlen","len"],["nfin","fin"]].forEach(([id, k]) => $(id).onclick = e => { const b = e.target.closest(".pill"); if (b) { N[k] = b.dataset.v; drawNails(); } });
+$("hands").onclick = e => { const b = e.target.closest(".pnw"); if (b) { N.sel = +b.dataset.n; drawNails(); } };
+colourPicker($("ncol"), () => N.base, c => { N.base = c; drawNails(); });
+let nUpd = enquiryButtons($("nenq"), () => {
+  const art = ALL[N.art]; return "Hi " + D.artist + "! I would like to enquire about a custom nail set.\nArtwork: " + (art ? art.title : "to be chosen") + "\nArrangement: " + NA[N.arr].n + "\nShape: " + NS[N.shape].n + ", length: " + NL[N.len].n + ", finish: " + NF[N.fin] + "\nBase colour: " + N.base + "\nPlease let me know about price, sizing and timing."; }, "Nail set enquiry: " + D.name);
+drawNails();
+
+}, {title: "Nails"});
+</script>
+</body>
+</html>

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette by Maru</title>
+<meta name="description" content="Original art, hand-painted nails and an original tarot collection by Maru. See the art on tees, totes, mugs, cards and more.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main id="top">
+  <section class="pagehead"><div class="wrap">
+    <div class="kicker reveal">Explore the possibilities <span class="badge">Visual preview</span></div>
+    <h1 class="title reveal" style="font-size:clamp(3rem,9vw,5rem)">The studio</h1>
+    <p class="sub reveal">Follow the five steps. Ordering is not connected yet, so you finish by sending me your idea as an enquiry.</p>
+  </div></section>
+  <section style="padding-top:20px"><div class="wrap">
+    <div class="s2">
+      <div class="s2stage"><div class="stagebox"><div id="stage"></div></div><p class="hint" id="hint"></p></div>
+      <div class="panel2">
+        <ol class="steps" id="steps" role="tablist" aria-label="Steps"></ol>
+        <div class="step" data-n="0">
+          <h3>Choose your artwork</h3><p class="lead">Pick the piece, then move it around on the product.</p>
+          <div class="athumbs thumbs" id="thumbs" role="group" aria-label="Artwork"></div>
+          <span class="fl" id="lblMode">How the art sits on it</span><div class="pills modes" id="modes" role="group" aria-labelledby="lblMode"></div><p class="fine" id="modeNote"></p>
+          <label class="fl" for="sScale" id="lblScale">Artwork size</label><input id="sScale" type="range" min="40" max="200" value="100">
+          <label class="fl" for="sX">Move left / right</label><input id="sX" type="range" min="-20" max="20" value="0">
+          <label class="fl" for="sY">Move up / down</label><input id="sY" type="range" min="-20" max="20" value="0">
+        </div>
+        <div class="step hide" data-n="1">
+          <h3>Choose a product</h3><p class="lead">Each tile shows your chosen artwork on that product.</p>
+          <div class="pills" id="cats" role="group" aria-label="Collection"></div>
+          <div class="ptiles" id="ptiles"></div>
+        </div>
+        <div class="step hide" data-n="2">
+          <h3>Material, size and colour</h3><p class="lead">Only the product changes colour. The artwork keeps its own colours.</p>
+          <p class="fine hide" id="lookNone">There is nothing to choose for this product. Go on to the next step.</p>
+          <div id="matBox"><span class="fl" id="lblMat">Material</span><div class="pills" id="mats" role="group" aria-labelledby="lblMat"></div><p class="fine" id="matNote"></p></div>
+          <div id="sizeBox"><span class="fl" id="lblSize">Size</span><div class="pills" id="sizes" role="group" aria-labelledby="lblSize"></div></div>
+          <div id="colBox"><span class="fl">Product colour</span><div id="colPick"></div></div>
+        </div>
+        <div class="step hide" data-n="3">
+          <h3>Make it personal</h3>
+          <div id="persNo"><p class="lead">The <span id="persNoName"></span> is not personalised in this preview. These products are:</p><div class="pills" id="persList"></div></div>
+          <div id="persBox" class="hide">
+            <input type="text" id="pName" maxlength="30" placeholder="Recipient's name" aria-label="Recipient's name">
+            <select id="pOcc" aria-label="Occasion" style="margin-top:10px"></select>
+            <textarea id="pMsg" rows="2" maxlength="110" placeholder="Your message..." aria-label="Your message" style="margin-top:10px"></textarea>
+            <label class="chk"><input type="checkbox" id="gNote"> Add a gift note</label>
+            <textarea id="gNoteT" class="hide" rows="2" maxlength="160" placeholder="Written in the gift note..." aria-label="Gift note text" style="margin-top:8px"></textarea>
+            <label class="chk"><input type="checkbox" id="gPack"> Gift packaging (where available)</label>
+          </div>
+        </div>
+        <div class="step hide" data-n="4">
+          <h3>Send me your idea</h3><p class="lead">Here is what you have made. Nothing is sent until you choose how.</p>
+          <ul class="sumlist" id="sum"></ul>
+          <div class="enq" id="enq" style="margin-top:16px"></div>
+          <p class="fine">A visual preview of the idea. Final materials, print area, price and delivery are confirmed with you before anything is made.</p>
+        </div>
+        <div class="stepnav"><button class="btn ghost" id="back" type="button">Back</button><button class="btn" id="next" type="button">Next</button></div>
+      </div>
+    </div>
+    <section class="reallife reveal" id="reallife"><h2 class="title" id="rlTitle"></h2><p class="sub" id="rlText"></p><div class="rgrid" id="rgrid"></div></section>
+    <div class="travel panel reveal">
+      <h2 class="title" id="printsTitle"></h2>
+      <div class="about"><p id="printsText"></p></div>
+      <div class="objs" id="objs"></div>
+    </div>
+  </div></section>
+</main>
+
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+boot("studio", D => {
+  const CATS = (D.categories || []).filter(c => PRODUCTS.some(p => p.category === c.id));
+  const S = {art: REAL.length ? REAL[0].i : -1, prod: 0, cat: "all", mat: null, size: null, colour: (PAL[0] ? PAL[0].colours[0] : "#EFE9DF"), scale: 100, dx: 0, dy: 0, mode: "single", pname: "", occ: "", pmsg: "", gnote: false, gnoteT: "", gpack: false};
+  const Q = new URLSearchParams(location.search), qa = Q.get("art"), qp = Q.get("prod");
+  if (qa !== null && ALL[+qa] && ALL[+qa].image) S.art = +qa;
+  if (["fill","pattern","mirror"].includes(Q.get("mode"))) S.mode = Q.get("mode");
+  const NAMES = ["Artwork", "Product", "Look", "Personalise", "Send"];
+  let step = 0, colRedraw, updEnq;
+  const cp = () => PRODUCTS[S.prod], stageHost = $("stage");
+  $("steps").innerHTML = NAMES.map((n, i) => '<li><button class="stepbtn" role="tab" data-s="' + i + '"><b>' + (i + 1) + '</b>' + n + '</button></li>').join("");
+  function pickProduct(i) { S.prod = i; const p = cp(); S.mat = (p.materials || [])[0] || null; S.size = (p.sizes || [])[0] || null; draw(); }
+  function go(n) { step = Math.max(0, Math.min(NAMES.length - 1, n));
+    document.querySelectorAll(".step").forEach((el, i) => el.classList.toggle("hide", i !== step));
+    document.querySelectorAll(".stepbtn").forEach((b, i) => b.setAttribute("aria-selected", i === step));
+    $("back").style.visibility = step ? "visible" : "hidden"; $("next").style.display = step === NAMES.length - 1 ? "none" : "";
+    $("next").textContent = "Next: " + (NAMES[step + 1] || ""); draw(); }
+  function tiles() {
+    const list = PRODUCTS.map((p, i) => ({p, i})).filter(o => S.cat === "all" || o.p.category === S.cat);
+    $("ptiles").innerHTML = list.map(o => '<button class="ptile" data-i="' + o.i + '" aria-pressed="' + (o.i === S.prod) + '"><span class="th" data-t="' + o.i + '"></span><span>' + esc(o.p.name) + '</span></button>').join("");
+    list.forEach(o => { const h = $("ptiles").querySelector('[data-t="' + o.i + '"]'); const th = document.createElement("div"); th.className = "thin"; h.appendChild(th);
+      renderStage(th, o.p, {art: S.art, mat: (o.p.materials || [])[0], colour: S.colour, scale: 100}, true);
+      th.style.width = Math.min(1, ratioNum(o.p.ratio)) * 100 + "%"; });
+    $("cats").innerHTML = [{id:"all", name:"All"}].concat(CATS).map(c => '<button class="pill sm" data-c="' + esc(c.id) + '" aria-pressed="' + (c.id === S.cat) + '">' + esc(c.name) + '</button>').join(""); }
+  function summary() {
+    const p = cp(), a = ALL[S.art], mm = MATS.find(m => m.id === S.mat), r = [["Artwork", a ? a.title : "To be chosen"], ["Layout", ({single: "One piece", fill: p.curve ? "Wrapped round" : "Covers the product", pattern: "Repeat pattern", mirror: "Mirrored pattern"})[S.mode]], ["Product", p.name + (mm ? " · " + mm.name : "")]];
+    if (S.size) r.push(["Size", S.size]);
+    if (p.colourable !== false && (!p.media || p.tint)) r.push(["Colour", '<span class="cswatch" style="background:' + esc(S.colour) + '"></span>' + esc(S.colour)]);
+    if (p.personalise) { const pers = [S.pname && "for " + S.pname, S.occ, S.pmsg && '"' + S.pmsg + '"'].filter(Boolean).join(" · "); if (pers) r.push(["Personal", esc(pers)]); if (S.gnote) r.push(["Gift note", esc(S.gnoteT || "to be confirmed")]); if (S.gpack) r.push(["Gift packaging", "If available"]); }
+    return r; }
+  function draw() {
+    const p = cp(); if (!p) return;
+    if (!S.mat || !(p.materials || []).includes(S.mat)) S.mat = (p.materials || [])[0] || null;
+    if (!S.size || !(p.sizes || []).includes(S.size)) S.size = (p.sizes || [])[0] || null;
+    renderStage(stageHost, p, {art: S.art, mat: S.mat, colour: S.colour, scale: S.scale, dx: S.dx, dy: S.dy, mode: S.mode, pname: S.pname, occ: S.occ, pmsg: S.pmsg});
+    const a = ALL[S.art]; $("hint").textContent = (a ? a.title : "Artwork") + " on a " + p.name.toLowerCase();
+    thumbBtns($("thumbs"), S.art, i => { S.art = i; draw(); });
+    const MODES = [["single", p.curve ? "One piece (hugs it)" : "One piece", "Your artwork placed once, where you move it."], ["fill", p.curve ? "Wrap all the way round" : "Cover the whole product", p.curve ? "The artwork repeats right round the curve." : "The artwork fills the entire product, edge to edge."], ["pattern", "Repeat pattern", "Your artwork repeated like printed fabric. Use the size slider to make the pattern bigger or smaller."], ["mirror", "Mirrored pattern", "Each repeat is flipped to make a new, seamless design from the same artwork."]];
+    $("modes").innerHTML = MODES.map(m => '<button class="pill sm" data-m="' + m[0] + '" aria-pressed="' + (m[0] === S.mode) + '">' + esc(m[1]) + '</button>').join("");
+    $("modeNote").textContent = (MODES.find(m => m[0] === S.mode) || MODES[0])[2];
+    $("lblScale").textContent = S.mode === "single" ? "Artwork size" : (S.mode === "fill" ? "Zoom" : "Pattern size");
+    if (step === 1) tiles();
+    const mlist = (p.materials || []).map(id => MATS.find(m => m.id === id)).filter(Boolean);
+    $("matBox").classList.toggle("hide", !mlist.length);
+    $("mats").innerHTML = mlist.length > 1 ? mlist.map(m => '<button class="pill" data-m="' + esc(m.id) + '" aria-pressed="' + (m.id === S.mat) + '">' + esc(m.name) + '</button>').join("") : "";
+    const cm = MATS.find(m => m.id === S.mat); $("matNote").textContent = cm ? (mlist.length > 1 ? "" : cm.name + ". ") + cm.note : "";
+    $("sizeBox").classList.toggle("hide", !(p.sizes || []).length);
+    $("sizes").innerHTML = (p.sizes || []).map(s => '<button class="pill sm" data-s="' + esc(s) + '" aria-pressed="' + (s === S.size) + '">' + esc(s) + '</button>').join("");
+    $("colBox").classList.toggle("hide", p.colourable === false || (!!p.media && !p.tint));
+    $("lookNone").classList.toggle("hide", !($("matBox").classList.contains("hide") && $("sizeBox").classList.contains("hide") && $("colBox").classList.contains("hide")));
+    $("persBox").classList.toggle("hide", !p.personalise); $("persNo").classList.toggle("hide", !!p.personalise);
+    $("persNoName").textContent = p.name;
+    $("persList").innerHTML = PRODUCTS.map((q, i) => q.personalise ? '<button class="pill sm" data-i="' + i + '">' + esc(q.name) + '</button>' : "").join("");
+    $("gNoteT").classList.toggle("hide", !S.gnote);
+    $("sum").innerHTML = summary().map(r => '<li><span>' + r[0] + '</span><span>' + (r[0] === "Colour" || r[1].indexOf("<span") === 0 ? r[1] : esc(r[1])) + '</span></li>').join("");
+    if (colRedraw) colRedraw(); if (updEnq) updEnq();
+    try { history.replaceState(null, "", "?art=" + S.art + "&prod=" + encodeURIComponent(p.id) + "&mode=" + S.mode + (Q.get("theme") ? "&theme=" + Q.get("theme") : "")); } catch (e) {}
+  }
+  $("modes").onclick = e => { const b = e.target.closest(".pill"); if (b) { S.mode = b.dataset.m; draw(); } };
+  $("steps").onclick = e => { const b = e.target.closest(".stepbtn"); if (b) go(+b.dataset.s); };
+  $("back").onclick = () => go(step - 1); $("next").onclick = () => go(step + 1);
+  $("cats").onclick = e => { const b = e.target.closest(".pill"); if (b) { S.cat = b.dataset.c; tiles(); } };
+  $("ptiles").onclick = e => { const b = e.target.closest(".ptile"); if (b) { pickProduct(+b.dataset.i); tiles(); } };
+  $("mats").onclick = e => { const b = e.target.closest(".pill"); if (b) { S.mat = b.dataset.m; draw(); } };
+  $("sizes").onclick = e => { const b = e.target.closest(".pill"); if (b) { S.size = b.dataset.s; draw(); } };
+  $("persList").onclick = e => { const b = e.target.closest(".pill"); if (b) pickProduct(+b.dataset.i); };
+  [["sScale","scale"],["sX","dx"],["sY","dy"]].forEach(([id, k]) => $(id).oninput = e => { S[k] = +e.target.value; draw(); });
+  $("pOcc").innerHTML = '<option value="">Choose an occasion (optional)</option>' + (D.occasions || []).map(o => '<option>' + esc(o) + '</option>').join("");
+  $("pName").oninput = e => { S.pname = e.target.value.trim(); draw(); };
+  $("pOcc").onchange = e => { S.occ = e.target.value; draw(); };
+  $("pMsg").oninput = e => { S.pmsg = e.target.value.trim(); draw(); };
+  $("gNote").onchange = e => { S.gnote = e.target.checked; draw(); };
+  $("gNoteT").oninput = e => { S.gnoteT = e.target.value.trim(); draw(); };
+  $("gPack").onchange = e => { S.gpack = e.target.checked; draw(); };
+  colRedraw = colourPicker($("colPick"), () => S.colour, c => { S.colour = c; draw(); });
+  function studioText() {
+    const p = cp(), a = ALL[S.art], mm = MATS.find(m => m.id === S.mat), L2 = [];
+    L2.push("Hi " + D.artist + "! I would like to enquire about:");
+    L2.push("Artwork: " + (a ? a.title : "to be chosen") + (S.mode !== "single" ? " (" + ({fill: "covering the whole product", pattern: "as a repeat pattern", mirror: "as a mirrored pattern"})[S.mode] + ")" : ""));
+    L2.push("Product: " + p.name + (mm ? " (" + mm.name + ")" : "") + (S.size ? ", size " + S.size : "") + (p.colourable !== false && (!p.media || p.tint) ? ", colour " + S.colour : ""));
+    if (p.personalise && (S.pname || S.occ || S.pmsg)) L2.push("Personalisation: " + [S.pname && "for " + S.pname, S.occ, S.pmsg && '"' + S.pmsg + '"'].filter(Boolean).join(" · "));
+    if (p.personalise && S.gnote) L2.push("Gift note: " + (S.gnoteT || "to be confirmed"));
+    if (p.personalise && S.gpack) L2.push("Gift packaging: yes, if available");
+    L2.push("Please let me know about price, availability and delivery."); return L2.join("\n"); }
+  updEnq = enquiryButtons($("enq"), studioText, "Enquiry: " + D.name);
+  const RL = D.realLife || {items: []};
+  $("rlTitle").textContent = RL.title || ""; $("rlText").textContent = RL.text || ""; $("reallife").classList.toggle("hide", !(RL.items || []).length);
+  $("rgrid").innerHTML = (RL.items || []).map(it => '<a class="rcard" href="studio.html?prod=' + esc(it.product) + (it.art != null ? "&art=" + it.art : "") + '" aria-label="' + esc(it.caption) + ': make this in the studio"><span class="ri" style="aspect-ratio:' + esc(it.ratio) + '"><img src="' + enc(it.image) + '" alt="' + esc(it.caption) + '" loading="lazy"></span><span class="rc">' + esc(it.caption) + '<b>Make this in the studio</b></span></a>').join("");
+  $("printsTitle").textContent = D.printsTitle || ""; $("printsText").textContent = D.printsText || "";
+  $("objs").innerHTML = (D.objects || []).map(o => '<div class="obj"><h3>' + esc(o.title) + '</h3><p>' + esc(o.text) + '</p></div>').join("");
+  const pi = PRODUCTS.findIndex(p => p.id === qp); S.prod = pi >= 0 ? pi : 0;
+  S.mat = (cp().materials || [])[0] || null; S.size = (cp().sizes || [])[0] || null;
+  go(pi >= 0 && qa !== null ? 2 : (qa !== null || pi >= 0 ? 1 : 0));
+}, {title: "Studio"});
+
+</script>
+</body>
+</html>

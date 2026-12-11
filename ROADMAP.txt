@@ -1,0 +1,22 @@
+PALETTE BY MARU - BUILD ROADMAP
+================================
+STAGE 1 (done, in this zip)
+  Homepage with rotating artwork and featured products. Gallery with full-size viewer.
+  Studio: 10 product types in 4 collections, 6 materials (cotton, linen, canvas, satin, paper, ceramic) with texture,
+  colour families + custom colour, sizes, artwork size/position, personal message, occasion, gift note and packaging option,
+  enquiry by WhatsApp / email / copy. Real photo or video footage supported per product.
+  Nails: ten-nail puzzle, 5 shapes, 3 lengths, base colours, 3 arrangements, glossy/matte, single-nail view.
+  Tarot: card gallery and viewer with your own interpretations, deck presentation with honest status labels.
+  Collaborate section with a brief builder (sends by WhatsApp/email/copy). 21 studio products.
+  All content comes from config.js, so nothing is hard-coded to the current number of artworks or products.
+
+STAGE 2 (needs a free Supabase account - not connected yet)
+  - Admin login and dashboard: upload (many at once), edit, delete, categories, collections, featured on homepage,
+    tarot cards, nail designs, products and prices.
+  - Online image storage; originals kept private, optimised copies shown publicly.
+  - Database so the gallery updates when you publish.
+  - Working contact / commission form.
+  The site already reads everything through one data loader, so this is a swap, not a rebuild.
+
+STAGE 3 (not started; no partners chosen or connected)
+  - Payments, print-on-demand / production partners, shipping rates, international delivery.
